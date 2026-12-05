@@ -2,11 +2,11 @@
 from contextlib import asynccontextmanager
 
 import uvicorn
-from fastapi import FastAPI
+from fastapi import FastAPI,APIRouter
 from app.core.logging import configure_logging,get_logger
 #导入配置
 from app.core.config import settings
-
+from app.modules.product.router import router as product_router
 configure_logging(settings.logging.level)#不写死
 #获取日志记录器
 logging=get_logger(__name__)
@@ -30,6 +30,8 @@ app=FastAPI(
     debug=settings.app.debug,
     lifespan=lifespan#初始化时调用
 )
+#挂载router
+app.include_router(product_router)
 #测试接口
 @app.get("/healthy",summary="测试")
 async def healthy()->dict[str,str]:
