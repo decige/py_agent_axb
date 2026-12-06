@@ -19,3 +19,9 @@ class ProductResponse(BaseModel):
     highlights: list[str]
     status: str
 
+
+    @field_validator("highlights", mode="before")
+    @classmethod
+    def normalize_highlights(cls, value: list[str] | None) -> list[str]:
+        return value or []#防止为空
+
