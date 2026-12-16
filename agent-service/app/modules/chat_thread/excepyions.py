@@ -1,0 +1,4 @@
+
+
+class ChatThreadExcp(Exception):
+    pass

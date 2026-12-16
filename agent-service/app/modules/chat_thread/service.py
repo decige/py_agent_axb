@@ -1,6 +1,8 @@
 from aiostream import await_
+from requests import session
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.modules.chat_thread.excepyions import ChatThreadExcp
 from app.modules.chat_thread.repository import ChatThreadRepository
 
 from app.modules.chat_thread.models import ChatThread
@@ -21,3 +23,19 @@ class ChatThreaService:
             await self.repository.add(chat_thread)
             return chat_thread
 # 【事务结束】：上方代码无异常，这里自动执行 Commit 写入数据库
+
+    async def list_by_user_id(self,user_id:int):
+        return await self.repository.list_by_user_id(user_id)
+
+    async def rename(self,user_id:int,id:str,title:str):#谁调我谁给我传参数
+        async with self.session.begin():#开启事务
+            #1.查询会话，效验
+            chat_thread=await self.repository.required_owner(user_id,id)
+            if not chat_thread:
+                raise ChatThreadExcp()
+            chat_thread.title=title
+            #写入数据库后还要返回
+            #手动刷新
+            await self.session.flush()
+            await self.session.refresh(chat_thread)
+            return chat_thread

@@ -1,15 +1,17 @@
 from aiostream import await_
 from fastapi import APIRouter, Header
 from fastapi.params import Depends
+from pydantic import BaseModel
 from sqlalchemy import alias
 from sqlalchemy.ext.asyncio import AsyncSession
-from sqlalchemy.sql.annotation import Annotated
+from typing import Annotated
+#from sqlalchemy.sql.annotation import Annotated
 
 from app.modules.chat_thread.models import ChatThread
 from app.modules.chat_thread.schemas import ChatThreadResponse,ChatThreadCreate
 from app.modules.chat_thread.service import ChatThreaService
 from app.infra.database import get_session
-router=APIRouter(prefix="/api/v1/chat_threads",tags=["会话管理的接口"])
+router=APIRouter(prefix="/api/v1/chat-threads",tags=["会话管理的接口"])
 def get_service(session:AsyncSession=Depends(get_session)):
     return ChatThreaService(session)
 @router.post("",response_model=ChatThreadResponse)
@@ -32,3 +34,22 @@ async def create_chat_thread(
             #2，执行业务
             return await service.add(user_id,request.title)
             #3，返回结果
+
+
+@router.get("",response_model=list[ChatThreadResponse])#查询会话列表
+async def list_by_user_id(
+        user_id:Annotated[int ,Header(alias="x-user-id")],#没有默认值不能放最后
+        service:ChatThreaService=Depends(get_service),
+):
+        return await service.list_by_user_id(user_id)
+
+@router.patch("/{thread_id}",response_model=list[ChatThreadResponse])#查询会话列表
+async def rename(
+        thread_id: str,
+        request:ChatThreadCreate,
+        user_id: Annotated[int, Header(alias="X-User-Id")],  # 请求头 X-User-Id
+        #参数 service 的类型是 ChatThreaService 的实例，它的来源是调用 get_service() 的返回值。
+        # 相当service = ChatThreaService(session)
+        service:ChatThreaService=Depends(get_service),
+):
+    return await service.rename(user_id, thread_id,request.title)

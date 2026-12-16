@@ -7,6 +7,7 @@ from app.core.logging import configure_logging,get_logger
 #导入配置
 from app.core.config import settings
 from app.modules.product.router import router as product_router
+from app.modules.chat_thread.router import router as chat_thread_router
 configure_logging(settings.logging.level)#不写死
 #获取日志记录器
 logging=get_logger(__name__)
@@ -32,6 +33,7 @@ app=FastAPI(
 )
 #挂载router
 app.include_router(product_router)
+app.include_router(chat_thread_router)
 #测试接口
 @app.get("/healthy",summary="测试")
 async def healthy()->dict[str,str]:
