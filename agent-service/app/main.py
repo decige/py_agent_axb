@@ -2,10 +2,14 @@
 from contextlib import asynccontextmanager
 
 import uvicorn
-from fastapi import FastAPI,APIRouter
+from fastapi import FastAPI,APIRouter,Request
+from fastapi.logger import logger
+
+from app.core.exceptions import ApplicationError
 from app.core.logging import configure_logging,get_logger
 #导入配置
 from app.core.config import settings
+from app.modules.chat_thread.excepyions import ChatThreadNotFound
 from app.modules.product.router import router as product_router
 from app.modules.chat_thread.router import router as chat_thread_router
 configure_logging(settings.logging.level)#不写死
@@ -40,6 +44,18 @@ async def healthy()->dict[str,str]:
     #写个日志
     logging.info("测试接口正常")
     return {"status":"ok"}
+
+from fastapi.responses import JSONResponse
+"""当接收到一个异常，记录异常logger，再返回结果JSONResponse"""
+# 统一处理异常信息
+@app.exception_handler(ApplicationError)#要捕获的异常类型
+def handle_exception(request: Request, exc: ApplicationError):
+    logger.error(f"处理异常，请求路径: {request.url}, 异常信息: {exc}")
+    return JSONResponse(
+        status_code=exc.status_code,
+        content={"code": exc.code, "message": exc.message}
+    )
+
 
 if __name__ == "__main__":
     import sys

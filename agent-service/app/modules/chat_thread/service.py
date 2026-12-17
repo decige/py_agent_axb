@@ -2,7 +2,7 @@ from aiostream import await_
 from requests import session
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.modules.chat_thread.excepyions import ChatThreadExcp
+from app.modules.chat_thread.excepyions import ChatThreadNotFound
 from app.modules.chat_thread.repository import ChatThreadRepository
 
 from app.modules.chat_thread.models import ChatThread
@@ -32,7 +32,7 @@ class ChatThreaService:
             #1.查询会话，效验
             chat_thread=await self.repository.required_owner(user_id,id)
             if not chat_thread:
-                raise ChatThreadExcp()
+                raise ChatThreadNotFound()#抛出异常：谁调用就抛出给谁
             chat_thread.title=title
             #写入数据库后还要返回
             #手动刷新

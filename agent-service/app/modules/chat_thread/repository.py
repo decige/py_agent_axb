@@ -28,8 +28,8 @@ class ChatThreadRepository:
         )
         return thread.all()
 #查询效验会话是否属于指定用户
-    async def required_owner(self,user_id:int,id:str):
-        return await self.session.scalars(
+    async def required_owner(self,user_id:int,id:str)->ChatThread:
+        return await self.session.scalar(
             select(ChatThread)
             .where(ChatThread.id==id,ChatThread.user_id==user_id)
         )

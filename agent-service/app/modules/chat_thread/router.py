@@ -43,7 +43,7 @@ async def list_by_user_id(
 ):
         return await service.list_by_user_id(user_id)
 
-@router.patch("/{thread_id}",response_model=list[ChatThreadResponse])#查询会话列表
+@router.patch("/{thread_id}",response_model=ChatThreadResponse)#查询会话列表
 async def rename(
         thread_id: str,
         request:ChatThreadCreate,
