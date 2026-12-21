@@ -1,6 +1,8 @@
 """
 操作数据库，对一个表的数据操作由于方法较多，都放一个类里面管理，要用就调用 就行
 """
+from decimal import Decimal
+
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -32,3 +34,34 @@ class ProductRepository:
     """
     .all() 的作用非常直观：把查询出来的所有结果，打包成一个 Python 的“列表（List）”返回给你。
    不管你前面用的是 .execute() 还是 .scalars()，只要在最后加上 .all()，它就会把数据库里查到的所有数据一次性全部拿出来。"""
+
+    async def find_candidates(
+            self,
+            categories: list[str],
+            premium_min: Decimal | None,
+            limit_per_category: int,
+    ) -> list[Product]:
+        # 每个险种查limit_per_category条，所以先定义list，收集结果
+        candidate_products: list[Product] = []
+
+        # 利用dict去重，并保留调用方传入的险种顺序，然后遍历逐个查询
+        for category in dict.fromkeys(categories):
+            conditions = [
+                Product.status == "active",
+                Product.category == category,
+            ]
+            if premium_min is not None:
+                conditions.append(Product.min_premium < premium_min)
+
+            products = await self.session.scalars(
+                select(Product)
+                .where(*conditions)
+                .order_by(
+                    Product.min_premium.asc().nullslast(),
+                    Product.id.asc(),
+                )
+                .limit(limit_per_category)
+            )
+            candidate_products.extend(products.all())
+
+        return candidate_products
